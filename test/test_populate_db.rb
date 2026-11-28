@@ -111,6 +111,63 @@ class TestPopulateDb < Minitest::Test
     assert_equal 1, db[:entities].count
   end
 
+  def test_links_event_to_agency_and_source
+    write_fixtures
+
+    DataScripts.run_script(@create_db)
+    populate = DataScripts.run_script(@populate_db)
+
+    assert_equal 0, populate[:status].exitstatus, populate[:err]
+
+    db = Sequel.sqlite(DataScripts.sandbox_db)
+
+    # The event is linked to the DHS agency
+    assert_equal 1, db[:agencies_events].count
+    assert_equal 'ev-dhs-1', db[:events].first[:id]
+    assert_equal 'DHS', db[:agencies_events].first[:agency_id]
+
+    # The event's source was resolved and linked
+    assert_equal 1, db[:events_sources].count
+    assert_equal 'https://sandbox.example.com/article', db[:events_sources].first[:source_id]
+  end
+
+  def test_person_position_and_alias_linkage
+    write_fixtures
+
+    DataScripts.run_script(@create_db)
+    populate = DataScripts.run_script(@populate_db)
+
+    assert_equal 0, populate[:status].exitstatus, populate[:err]
+
+    db = Sequel.sqlite(DataScripts.sandbox_db)
+
+    # The position is linked to the person (by name)
+    assert_equal 'Test Person', db[:positions].first[:name]
+    assert_equal 'DHS', db[:positions].first[:agency_id]
+
+    # The position is linked to the project
+    assert_equal 1, db[:positions_projects].count
+    assert_equal 'sandbox-project', db[:positions_projects].first[:project_id]
+
+    # The alias resolves to the person
+    assert_equal 'Test Person', db[:doge_aliases].first[:name]
+    assert_equal 'DHS-01', db[:doge_aliases].first[:id]
+  end
+
+  def test_association_defaults_when_positions_exist
+    write_fixtures
+
+    DataScripts.run_script(@create_db)
+    populate = DataScripts.run_script(@populate_db)
+
+    assert_equal 0, populate[:status].exitstatus, populate[:err]
+
+    db = Sequel.sqlite(DataScripts.sandbox_db)
+
+    # Person has a position, so association should default to 'confirmed'
+    assert_equal 'confirmed', db[:people].first[:association]
+  end
+
   def test_populate_rejects_event_without_id
     write_fixtures
 
