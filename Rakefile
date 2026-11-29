@@ -132,21 +132,6 @@ namespace :data do
 end
 
 namespace :generate do
-  desc 'Generate reports in the repo as markdown files'
-  task :reports do
-    ruby "#{SCRIPTS_DIR}/generate_reports.rb"
-  end
-
-  desc 'Generate data files in the _data directory'
-  task :data_yaml do
-    ruby "#{SCRIPTS_DIR}/generate_data_yaml.rb"
-  end
-
-  desc 'Builds statically generated API JSON'
-  task :api_data do
-    ruby "#{SCRIPTS_DIR}/generate_api_json.rb"
-  end
-
   desc 'The changes file'
   task :changed do
     ruby "#{SCRIPTS_DIR}/generate_changed.rb"
