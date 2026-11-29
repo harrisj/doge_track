@@ -20,7 +20,6 @@
 | `bundle exec bt data:validate` | Validate all raw YAML files | Runs all YAML validators in order |
 | `bundle exec bt data:validate:people_yaml` | Validate people + aliases YAML | Depends on `validate_aliases_yaml` |
 | `bundle exec bt data:validate:systems_yaml` | Validate systems YAML | Depends on `validate_aliases_yaml` |
-| `bundle exec bt generate:api_data` | Build API JSON via the `GenerateAPI` plugin builder (post_write hook) | Writes to `output/api/` (agencies, aliases, entities, events, people, projects, systems + `index.json`); **not** `src/api/` |
 | `bundle exec bt generate:csv` | Generate CSV files in `src/csv/` | Agencies, people, positions, events |
 | `bundle exec bt generate:changed` | Build weekly changes summary in `src/_data/changes.yml` | Looks at git history, last 12 weeks |
 | `bundle exec bt generate` | Run all generate tasks | Currently just CSV |
@@ -28,7 +27,6 @@
 | `bundle exec bt frontend:dev` | Watch frontend assets during development | Runs `yarn run esbuild-dev` |
 | `bundle exec bt test` | Run full test suite | Sets `BRIDGETOWN_ENV=test` |
 | `bundle exec bt data/scripts/populate_db.rb` | Direct script: load YAML → DB | Same as `data:populate_db` |
-| ~~`bundle exec bt data/scripts/generate_api_json.rb`~~ | ⚠️ does not exist — API is built by `plugins/builders/generate_api.rb` (post_write hook), not a data script | Do not run |
 | `bundle exec bt data/scripts/generate_csv_files.rb` | Direct script: DB → CSV files | Same as `generate:csv` |
 | `bundle exec bt data/scripts/linkify_db.rb` | Direct script: add internal links to DB text fields | Called by `populate_db` |
 | `bundle exec bt data/scripts/validate_people_yaml.rb` | Normalize + sort person YAML files | Ensures slugs, sorts positions, assigns IDs |
@@ -46,7 +44,7 @@ raw YAML in data/raw_data/
 data/doge.db (SQLite, 28 tables, Sequel ORM)
         ↓ (linkify_db.rb)
 DB fields linkified (blurb, text, evidence, summary)
-        ↓ (generate:api_data, generate:csv, site pages)
+        ↓ (API plugin builder, generate:csv, site pages)
 output/api/*.json, src/csv/*.csv, output/
         ↓
 Bridgetown static site pages
@@ -161,7 +159,7 @@ The `populate_db.rb` script coordinates loading all YAML data and building relat
 
 10. **`generate:changed` uses git history** — The script checks `git diff` for the last 12 weeks to determine what changed. It will not work correctly if git is not available or if the repo is shallow.
 
-11. **API JSON generation** — `generate:api_data` outputs API JSON via a plugin builder (post_write hook) to `output/api/`. Each agency file includes its events with embedded agency/person/alias data.
+11. **API JSON generation** — the `generate_api.rb` plugin builder (post_write hook) outputs API JSON to `output/api/`. Each agency file includes its events with embedded agency/person/alias data.
 
 12. **CSV generation** — `generate:csv` outputs 4 files: `agencies.csv`, `people.csv`, `positions.csv`, `events.csv`. Used by site data tables and for bulk analysis.
 
@@ -191,7 +189,6 @@ Static-site generation is driven by `plugins/builders/*`, all subclassing `SiteB
 - `generate_search_index.rb` — `output/search-index.json` powering site search
 - `generate_month_pages.rb` — static `/months/YYYY-MM/` pages
 - `generate_name_pages.rb` — per-person pages
-- `generate_reports.rb` — ⚠️ **broken**: references `data/scripts/generate_reports.rb`, which does not exist; the `generate:reports` task will fail
 - `tailwind_jit.rb` — writes a JIT refresh file to trigger Tailwind on frontend changes
 - `accessible_code_blocks.rb`, `dump_db_file.rb` — build-time helpers
 
@@ -221,7 +218,6 @@ bundle exec rake data:validate:people_yaml
 bundle exec rake data:populate_db
 
 # 4. Build site assets
-bundle exec rake generate:api_data
 bundle exec rake generate:csv
 bundle exec rake frontend:build
 
@@ -262,10 +258,8 @@ data/
 └── scripts/                # Ruby scripts for data processing
     ├── models.rb             # Sequel bootstrapping (DB_PATH + require_all) used by all scripts
     ├── populate_db.rb
-    ├── generate_api_json.rb  # ⚠️ referenced by AGENTS.md but does NOT exist; API is built by plugins/builders/generate_api.rb
     ├── generate_csv_files.rb
     ├── generate_changed.rb
-    ├── generate_sources_pubs.rb
     ├── linkify_db.rb
     ├── validate_*.rb
     └── create_db.rb
