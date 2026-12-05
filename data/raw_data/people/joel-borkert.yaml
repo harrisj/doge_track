@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../schemas/person.json
+---
+name: Joel Borkert
+sort_name: Borkert
+slug: joel-borkert
+skill: administrator
+association: auxiliary
+college_graduation_year: 2002
+linkedin: https://www.linkedin.com/in/joel-borkert-26554924a/
+blurb: >-
+  Appointed as the Chief of Staff at USAID by the Trump Administration, Joel Borkert proved to be an eager
+  saboteur of the agency he was supposed to be a steward of. After the destruction of USAID, he was rewarded
+  with a new position as Deputy Assistant Secretary of the Bureau of Counterterrorism at the Department
+  of State.
+positions:
+
+- id: usaid-borkert
+  agency: USAID
+  type: appointed
+  category: enabler
+  start_date: 2025-01-20
+  start_date_truth: self-reported
+  end_date: 2025-04-XX
+  end_date_truth: self-reported
+  end_type: resigned
+  title: Acting Chief of Staff
+  title_type: dept_head
+  source: https://www.linkedin.com/in/joel-borkert-26554924a/
+
+- id: state-borkert
+  agency: State
+  category: enabler
+  start_date: 2025-05-XX
+  start_date_truth: self-reported
+  title: Deputy Assistant Secretary
+  office: Bureau of Counterterrorism
+  type: appointed
+  source: https://www.linkedin.com/in/joel-borkert-26554924a/
