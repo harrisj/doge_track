@@ -31,20 +31,20 @@ This is not a definitive list of all changes to the project (completists can alw
 </ul>
 {% end %}
 
-{% if rec.names.any? %}
+{% if rec.names&.any? %}
 <h2 class="text-lg mt:2">Names Added</h2>
 
 <p>{%@ Atoms::PeopleList rec.names, raise_miss: false %}</p>
 {% end %}
 
-{% if rec.positions.any? %}
+{% if rec.positions&.any? %}
 <h2 class="text-lg mt:2">Positions Added</h2>
 
 {% positions = rec.positions.map {|e_id| Position[e_id]}.compact %}
 {%@ 'tables/agency_positions', positions: positions, agency: nil %}
 {% end %}
 
-{% if rec.events.any? %}
+{% if rec.events&.any? %}
 <h2 class="text-lg mt:2">Events Added</h2>
 
 {% events = Event.eager_graph(:agencies, :people).where({Sequel[:events][:id] => rec.events}).order(:date).all.compact %}
