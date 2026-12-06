@@ -76,9 +76,15 @@ events:
   event: >-
     The White House press secretary reports the astounding statistic that USAID spent $50 million on condoms
     for the Gaza Strip. This figure was actually for a variety of family planning services (largely birth
-    control medication) and, more importantly, it was for the Gaza province in Mozambique.
+    control medication) and, more importantly, it was for the Gaza province in Mozambique. Reportedly,
+    USAID staff asked Laken Rapier to issue a correction, but she denies to clarify since it would contradict
+    Trump.
   notable: true
-  source: https://www.nytimes.com/2025/06/22/us/politics/usaid-cuts-doge.html
+  named:
+  - Laken Rapier
+  source:
+  - https://www.nytimes.com/2025/06/22/us/politics/usaid-cuts-doge.html
+  - https://revolvingdoorproject.substack.com/p/the-officials-who-dismantled-usaid
   agency: USAID
   project: fraud
   id: 6y0l38w8
@@ -332,15 +338,34 @@ events:
   agency: USAID
   id: 4r9H2fp4
 
+- date: 2025-02-22
+  type: disruption
+  project: elimination
+  event: >-
+    USAID leadership fires hundreds of employees who have helped manage US responses to humanitarian crises
+    around the world. Fired employees reported that the emails were strange since they did not list job
+    titles for the employees and were not directly addressed to the staffers. In addition, the agency
+    terminated the contracts for staff augmenting the Bureau for Humanitarian Assistance and the Support
+    Relief Group at the agency. The report from the _Times_ names Peter Marocco as the instigator of the
+    firings, and reports that Laken Rapier was acting as the agency press representative but declined
+    to comment.
+  named:
+  - Peter Marocco
+  - Laken Rapier
+  source: https://www.nytimes.com/2025/02/22/us/politics/usaid-urgent-aid-firings.html
+  agency: USAID
+  id: 4YsFF1PJ
+
 - date: 2025-02-23
   type: disruption
-  project: personnel
+  project: elimination
   event: >-
     Laken Rapier sends an email to the USAID Chief of Staff Joel Borkert with a test of the email that
     will be sent to all USAID staff placing them on indefinite administrative leave and announcing that
     2000 staff in the US will be laid off in a Reduction in Force (RIF). Peter Marocco and Jeremy Lewin
     are also involved in the discussion.
-  source: https://www.citizen.org/wp-content/uploads/Responsive-Documents_2025-LIT-00009-1st-Production.pdf
+  source:
+  - https://www.citizen.org/wp-content/uploads/Responsive-Documents_2025-LIT-00009-1st-Production.pdf
   named:
   - Laken Rapier
   - Joel Borkert
@@ -613,6 +638,43 @@ events:
   source: https://www.cnn.com/2025/07/01/politics/us-aid-elimination-study-14-million-deaths
   agency: USAID
   id: 1BnDlVM6
+
+- date: 2025-07-XX
+  type: disruption
+  event: >-
+    A delegation of current USAID leadership -- Kenneth Jackson, Marcus Thornton and Laken Rapier -- embark
+    on a worldwide listening tour to conduct exit interviews with top USAID experts who were being laid
+    off. The team was granted a waiver from normal government travel restrictions and were authorized
+    to fly business class and to expense more than $35,000 on the trip. They visited USAID offices in
+    El Salvador, Guatemala, Kazakhstan, the Philippines, Egypt, Senegal, Kenya, Jordan and Belgium. USAID
+    staff were shocked by the gall of their visitors, with reports that the delegation went on a pearl-shopping
+    trip in the Phillippines and shopped for tea in Kazakhstan while staying in luxury hotels.
+  source:
+  - https://www.propublica.org/article/kenya-trump-usaid-world-food-program-starvation-children-deaths
+  - https://www.thetimes.com/us/news-today/article/usaid-cuts-trump-musk-china-hm2956gc0
+  named:
+  - Kenneth Jackson
+  - Marcus Thornton
+  - Laken Rapier
+  agency: USAID
+  id: 39HbqAR3
+
+- date: 2025-07-18
+  type: disruption
+  notable: true
+  event: >-
+    The delegation of top USAID leadership arrive at a dinner at their luxury hotel in Nairobi arranged
+    by the US Embassy in Kenya. There, they are confronted by a representative of the World Food Program's
+    operation in Kenya, who pleaded with them personally to restore funding that had been cut off to feed
+    72,000 refugees that had been cut off in January 2025. Kenneth Jackson deflected and said the decision
+    for funding was with the State Department now. Marcus Thornton instead just looked at his phone.
+  source: https://www.propublica.org/article/kenya-trump-usaid-world-food-program-starvation-children-deaths
+  named:
+  - Laken Rapier
+  - Kenneth Jackson
+  - Marcus Thornton
+  agency: USAID
+  id: 5yaK2wPm
 
 - date: 2025-08-29
   type: disruption
