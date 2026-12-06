@@ -53,7 +53,9 @@ events:
     After the arrival of DOGE in the agency, senior staff are summoned to a meeting with Gavin Kliger
     and Luke Farritor. The DOGE team then presented agency leadership with a list of 57 employees involved
     with payments to be placed on immediate administrative leave and locked out of system access. The
-    list reportedly made little sense and involved many staff not involved with payments.
+    list reportedly made little sense and involved many staff not involved with payments. The order was
+    carried out by Joel Borkert and the email informing staff there were on leave was signed by Kenneth
+    Jackson.
   notable: true
   project:
   - spending
@@ -61,7 +63,11 @@ events:
   named:
   - Gavin Kliger
   - Luke Farritor
-  source: https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+  - Joel Borkert
+  - Kenneth Jackson
+  source:
+  - https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+  - https://www.politico.com/news/2025/01/27/top-usaid-career-staff-ordered-leave-00200854
   agency: USAID
   id: WR9Xb7Ar
 
@@ -189,7 +195,9 @@ events:
 - date: 2025-02-01
   type: disruption
   event: The main USAID website and 6 other related websites are taken offline by DOGE.
-  source: https://www.wired.com/story/us-government-websites-are-disappearing-in-real-time/
+  source:
+  - https://www.wired.com/story/us-government-websites-are-disappearing-in-real-time/
+  - https://storage.courtlistener.com/recap/gov.uscourts.mdd.576293/gov.uscourts.mdd.576293.69.5.pdf
   project: elimination
   agency: USAID
   id: K5Ry8Q4a
@@ -228,14 +236,37 @@ events:
 
 - date: 2025-02-07
   type: disruption
+  project: elimination
   event: >-
-    All USAID staff are placed on indefinite administrative leave, as a way of locking them out of systems
-    and keeping them out of the way of DOGE's activities at the agency.
+    Kenneth Jackson receives a notification from the commissioner of the public buildings service at GSA
+    that it is cancelling the occupancy of USAID's offices and will secure the premises immediately. This
+    is clearly coordinated with DOGE's actions to shut down the agency. At the same time, GSA signs an
+    agreement to transfer the offices US Customs and Border Patrol.
+  named:
+  - Kenneth Jackson
+  source:
+  - https://storage.courtlistener.com/recap/gov.uscourts.mdd.576293/gov.uscourts.mdd.576293.69.3_2.pdf
+  - https://storage.courtlistener.com/recap/gov.uscourts.mdd.576293/gov.uscourts.mdd.576293.69.4.pdf
+  agency: USAID
+  id: 3I8KJebP
+
+- date: 2025-02-07
+  type: disruption
+  event: >-
+    An additional 1412 staff at USAID are placed on indefinite administrative leave, as a way of locking
+    them out of systems and keeping them out of the way of DOGE's activities at the agency. The order
+    is made by Peter Marocco to Kenneth Jackson.
+  named:
+  - Peter Marocco
+  - Kenneth Jackson
   project:
   - elimination
   - impunity
-  source: >-
+  source:
+  - >-
     https://www.nbcnews.com/politics/politics-news/usaid-reduce-foreign-service-officers-trump-cuts-federal-government-rcna191122
+  - https://storage.courtlistener.com/recap/gov.uscourts.mdd.576293/gov.uscourts.mdd.576293.69.7.pdf
+  - https://storage.courtlistener.com/recap/gov.uscourts.mdd.576293/gov.uscourts.mdd.576293.69.8.pdf
   agency: USAID
   id: dJnZqbb4
 
