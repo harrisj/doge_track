@@ -146,7 +146,7 @@ end
 # environment the eager model autoload leaves Position as a pending constant
 # while the site exists, which would break the eager calculate call, so skip it
 # and let callers call MonthTotals.calculate directly once the site is ready.
-if ENV['BRIDGEOWN_ENV'] != 'test'
+if ENV['BRIDGETOWN_ENV'] != 'test'
   result = MonthTotals.calculate
   result
 end
