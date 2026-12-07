@@ -1,6 +1,6 @@
-# DOGE TRACK — Project Agents & Commands
+# DOGETrack — Project Agents & Commands
 
-**Project:** DOGE TRACK — a Bridgetown static site tracking DOGE staff movements and government work patterns.  
+**Project:** DOGETrack — a Bridgetown static site tracking DOGE staff movements and government work patterns across federal agencies.  
 **Architecture:** Ruby + Bridgetown + Sequel + SQLite backend, with YAML-driven data, a full set of domain models, and generated API/CSV/site assets.
 
 ---
@@ -11,8 +11,13 @@
 |---------|----------|--------|
 | `bin/bridgetown start` | Start the development server | Runs on port 4000 by default |
 | `bin/bridgetown build` | Build the site for production | Outputs to `output/` |
-| `bin/bridgetown console` | Drop into a Bridgetown console with DB loaded | Useful for debugging models |
 | `bundle exec bt` | Run default deploy build | Equivalent to `rake deploy` |
+| `bin/bt regenerate` | Complete clean rebuild of DB, site, and assets | Equivalent to `rake data:rebuild_db` + `rake generate` |
+| `bin/bt generate` | Run all generate tasks (CSV, search, etc.) | Uses Rake namespace |
+| `bin/bt changed` | Generate recent changes summary for last 12 weeks | Updates `src/_data/changes.yml` |
+| `bundle exec rake test` | Run full test suite | Sets `BRIDGETOWN_ENV=test` |
+| `bundle exec rake deploy` | Production build and deployment | Sets up frontend + builds site |
+| `bundle exec rake generate:csv` | Generate CSV files for analysis | Builds `src/csv/*.csv` files |
 | `bundle exec bt data:rebuild_db` | Clean, recreate DB, and repopulate from YAML | Runs full validation + populate + linkify |
 | `bundle exec bt data:populate_db` | Load YAML raw data into `data/doge.db` | Must run after `data:create_db` |
 | `bundle exec bt data:clean_db` | Delete `data/doge.db` | Safe to run anytime |
@@ -78,30 +83,31 @@ All YAML files are processed through a series of `data/scripts/validate_*.rb` sc
 
 ## Database Schema (SQLite, via `create_db.rb`)
 
-The YAML scripts are the source of truth and are used to completely rebuild the
-database on any load. Any alterations made to the database will not persist. The
-primary purpose of the database is for building pages and doing analysis.
+The schema is generated from Ruby models via `create_db.rb`. All created tables are tracked in the models directory. The database is **fully reproducible** from raw YAML files — it serves as a denormalized operational store for site generation and analysis.
 
-The database is at `data/doge.db` When possible, use the Sqlite MCP to query the
-database instead of using bash CLI commands.
+The database file is at `data/doge.db`. When possible, use the SQLite MCP tools to query the database rather than CLI tools.
+
+**Table Count:** 29 total tables (15 core entity tables + 13 junction/association tables + 1 special `questions` table)
+**Record Types:** agencies, people, positions, events, cases, systems, roles, exec_orders, sources, publishers, projects, entities, aliases, affiliations, questions
 
 ### Core Tables
 | Table | Key Columns | Notes |
 |-------|-------------|--------|
 | `agencies` | id, slug, short_name, parent_id, doge_base | Hierarchical (parent_id), slug unique |
-| `people` | name (PK), slug, sort_name, association, age | association: confirmed/auxiliary |
-| `positions` | id, type, category, agency_id, doge_alias_id, sort_date | Full federal position schema |
-| `events` | id, type, date, sort_date, text | Event records linked to agencies/people |
-| `cases` | case_no (PK), name, date_filed, status, link | |
-| `govt_systems` | id, acronym, name, category, agency_id | DOGE-created systems tracked |
-| `system_roles` | govt_system_id, doge_alias_id, agency_id | Access roles per system |
-| `executive_orders` | id, title, date, summary, all_agencies, directs_doge | |
-| `sources` | url (PK), pub_id, title, case_no | Foreign key to publishers |
-| `publishers` | id, name, short_name, slug, hostname | |
-| `projects` | id, title, summary, path, label_text, label_color | |
-| `entities` | id, title, description, type, website | |
-| `affiliations` | entity_id, name (FK to people), timeframe, role | |
-| `doge_aliases` | id, agency_id, name, evidence | Aliases may or may not have associated people |
+| `people` | name (PK), slug, sort_name, association, own_page, age | association: confirmed/auxiliary/possible; own_page boolean |
+| `positions` | id, type, category, work_schedule, agency_id, name, doge_alias_id, from_agency_id, start_date, end_date, sort_date | Full federal position schema with EDTF date fields |
+| `events` | id, type, date, sort_date, time, text | Event records with linkified_text field |
+| `cases` | case_no (PK), name, description, date_filed, link, status | |
+| `govt_systems` | id, acronym, name, type, category, agency_id | DOGE-created systems tracked |
+| `system_roles` | id, govt_system_id, name, doge_alias_id, agency_id | Multi-field access role tracking |
+| `executive_orders` | id (auto-increment INT PK), title, date, link, summary, short_summary, all_agencies, directs_doge | Only table with integer PK |
+| `sources` | url (PK), pub_id | Foreign key to publishers; primary citation tracker |
+| `publishers` | id (PK), name, short_name, slug, hostname | News publishers |
+| `projects` | id (PK), title, summary, path | Project tracking with label_text/color |
+| `entities` | id (PK), title, description, type, website, visible | General entity references |
+| `affiliations` | id (PK), entity_id, name, role, timeframe | Person-entity affiliations |
+| `doge_aliases` | id (PK), agency_id, name, evidence | Names linking to people/entities; linkified_evidence field |
+| `questions` | id (PK), question, context, name, case_no, agency_id | Q&Amp;A records for open questions |
 
 ### PK & Linkage Gotchas
 - **Some PKs are natural string keys, not surrogate IDs:** `people.name`, `cases.case_no`, and `sources.url` are PRIMARY KEYs. Joins between people ↔ positions ↔ events ↔ affiliations ↔ system_roles key off these strings (e.g., `positions.name` = person's full name; `events_people.name` = person's full name).
@@ -113,13 +119,24 @@ database instead of using bash CLI commands.
 - The DB is fully recreated from `data/raw_data` on every rebuild (`data:clean_db` + `data:create_db` + `data:populate_db`); models should treat it as read-only — manual DB edits never persist.
 
 ### Junction Tables
-- `agencies_events`, `agencies_cases`, `agencies_executive_orders`
-- `events_sources`, `events_people`, `events_projects`
-- `positions_sources`, `positions_projects`, `doge_aliases_events`, `doge_aliases_sources`
-- `affiliations_sources`, `sources_system_roles`, `govt_systems_projects`
-- `events_projects`
+- `agencies_events` — agency ↔ event associations
+- `agencies_cases` — agency ↔ case links
+- `agencies_executive_orders` — agency ↔ executive order links
+- `events_projects` — event ↔ project integrations
+- `events_sources` — event ↔ source citations
+- `events_people` — person ↔ event participations (composite UNIQUE on `name, event_id` where name references people.name)
+- `positions_projects` — position ↔ project links
+- `positions_sources` — position ↔ source citations
+- `doge_aliases_events` — alias ↔ event links
+- `doge_aliases_sources` — alias ↔ source citations
+- `affiliations_sources` — affiliation ↔ source citations
+- `sources_system_roles` — source ↔ system role documentation
+- `govt_systems_projects` — government system ↔ project integrations
+- `questions` — q&a tracking (self-referencing but treated as core)
 
 All relationships are many-to-many via Sequel's `many_to_many` and `one_to_many` macros.
+
+**Total Tables**: 29 (15 core + 13 junction) including questions table.
 
 ---
 
@@ -175,24 +192,45 @@ The `populate_db.rb` script coordinates loading all YAML data and building relat
 
 18. **`data:populate_db` chains linkify** — The task runs `populate_db.rb` then `linkify_db.rb` automatically. `linkify_db.rb` adds `linkified_*` HTML fields (internal anchor links) to blurb/text/evidence/summary.
 
-19. **`regenerate` is the full rebuild** — `regenerate` = `data:rebuild_db` + `generate`. Use it for a complete clean rebuild of pages, API, and CSV. The documented `data:rebuild_db` alone only rebuilds the DB (no site/API/CSV).
+19. **`regenerate` is the full rebuild** — `bin/bt regenerate` = `rake data:rebuild_db` + `rake generate`. Use it for a complete clean rebuild of all outputs (DB, site pages, API JSON, CSV, search index).
 
-20. **`generate:changed` vs `changed`** — `generate:changed` runs the script; the `changed` task is an alias. Both write `src/_data/changes.yml` from the last 12 weeks of git history.
+20. **Data cleanup & management**:
+   - `rake data:clean_db` — removes `data/doge.db` 
+   - `rake data:clean_api` — deletes generated API JSON files
+   - `rake data:clean` — removes both DB and API files
+   - `rake data:validate` — validates all YAML: sources, aliases, documents, people, events, questions
+
+21. **Event tracking with git**: `rake generate:changed` uses `scripts/generate_changed.rb` which checks `git diff` for the last 12 weeks to determine recent changes and updates `src/_data/changes.yml`. This powers the "What's Changed?" page.
+
+22. **API path structure**: The API generates: `output/api/index.json`, `output/api/agencies.json`, `output/api/people.json`, plus individual resource files in `output/api/agencies/:id.json`, `output/api/people/:slug.json`, etc.
+
+23. **Console access**: For debugging models outside the build cycle, use `bundle console` with `require_relative 'config/environment'` or the custom setup via `bin/bt` which loads the Bridgetown app with Sequel DB connection. Interactive debugging is possible with Pry.
 
 ---
 
-## Build Builders / Plugins
+#**Bridgetown Plugins & Generators:**
 
-Static-site generation is driven by `plugins/builders/*`, all subclassing `SiteBuilder` (see `plugins/site_builder.rb`). They register hooks (e.g. `post_write`) or add static resources:
+The site uses Bridgetown's plugin system with `SiteBuilder` subclasses in `plugins/builders/`. These use the `post_write` hook to generate static assets during build:
 
-- `generate_api.rb` — API JSON to `output/api/` (post_write hook)
-- `generate_search_index.rb` — `output/search-index.json` powering site search
-- `generate_month_pages.rb` — static `/months/YYYY-MM/` pages
-- `generate_name_pages.rb` — per-person pages
-- `tailwind_jit.rb` — writes a JIT refresh file to trigger Tailwind on frontend changes
-- `accessible_code_blocks.rb`, `dump_db_file.rb` — build-time helpers
+- `generate_api.rb` — Generates full API in `output/api/` (agencies, people, events, systems, projects, entities, aliases JSON files via `post_write` hook)
+- `generate_search_index.rb` — `output/search-index.json` (site search index)
+- `generate_month_pages.rb` — Static `/timeline/YYYY/MM/` pages for the monthly timeline
+- `generate_name_pages.rb` — Dynamic personal pages at `/people/:slug/` and `/agencies/:slug/`
+- `tailwind_jit.rb` — Triggers Tailwind CSS JIT compilation by writing a JIT-refresh marker file
+- `accessible_code_blocks.rb` — Build-time code block accessibility enhancements
 
-`config/initializers.rb` enables plugins: `bridgetown-sitemap`, `bridgetown-seo-tag`, `streamlined`, and `bridgetown_sequel` (DB access).
+**Enabled Bridgetown Plugins** (via `config/initializers.rb`):
+- `bridgetown-sitemap` — Sitemap.xml generation
+- `bridgetown-seo-tag` — SEO metadata tags in `<head>`
+- `streamlined` — Site structure utilities and shared Liquid components
+- `bridgetown_sequel` — Database access layer that provides `site.db.dataset`, `Bridgetown::Model`, and ActiveRecord-style query methods
+
+**Computed Data Files** (in `src/_data/` kept in version control):
+- `changes.yml` — Weekly changes summary from git history (via `scripts/generate_changed.rb`)
+- `month_totals.rb` — Monthly staffing totals computation using `MonthTotals.calculate`
+- `page_listing.rb` — Page navigation structure for site
+- `site_metadata.rb` — Site metadata and settings
+- `timeline.yml` — Timeline navigation data
 
 ## Testing
 
@@ -265,13 +303,28 @@ data/
     └── create_db.rb
 models/                     # Sequel models (28 tables in DB)
 src/
-├── api/                   # Placeholder (only index.html); real API JSON goes to output/api/
-├── csv/                   # Generated CSV files (from generate:csv)
-├── _data/                # YAML data for site (e.g., changes.yml)
-└── ...                    # Liquid templates, components, etc.
-config/                    # Bridgetown + Sequel config, Puma config
-server/                    # Roda routes (if dynamic routing enabled)
-bin/                       # Bridgetown binstubs (bridgetown, bt, bundle)
+├── api/                   # Generated API JSON files via post_write hook in `plugins/builders/generate_api.rb`
+├── csv/                   # Generated CSV files (from `rake generate:csv`; builds `src/csv/*.csv`)
+├── _data/                # Dynamic/Computed data YAML (changes.yml, month_totals.rb, page_listing.rb, timeline.yml)
+├── _layouts/              # Liquid/HTML layout templates (.liquid)
+├── _components/           # Bridgetown components (atoms/, molecules/, etc.)
+└── includes/              # HTML includes and partials
+config/
+├── bridgetown.config.yml      # Main Bridgetown configuration
+├── initializers.rb           # Bridgetown plugin initializer with `bridgetown-seo-tag`, `bridgetown-sitemap`, `streamlined`, and `bridgetown_sequel`
+├── puma.rb                # Puma server configuration (workers/threads)
+└── esbuild.*              # esbuild configuration (esbuild.config.js, esbuild.defaults.js)
+
+bin/
+├── bridgetown              # Bridgetown CLI (equivalent to `bundle exec bridgetown`)
+├── bt                      # Custom alias for `bundle exec rake` tasks (e.g., `bt regenerate`)
+└── bundle                  # Bundler CLI
+
+server/                    # Roda dynamic routing (optional; for server-side-rendered routes)
+plugins/builders/          # Bridgetown SiteBuilder subclasses (generate_api.rb, generate_search_index.rb, etc.)
+
+output/                    # Production build output (site, API JSON, assets)
+tmp/                       # Build artifacts and caches
 ```
 ## Terminology
 Finally, a note on some government-specific terms that you might encounter in the tables listing details on DOGE staffing:
