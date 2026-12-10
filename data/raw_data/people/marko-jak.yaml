@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../schemas/person.json
+---
+name: Marko Jak
+sort_name: Jak
+slug: marko-jak
+skill: coder
+linkedin: https://www.linkedin.com/in/markojak/
+blurb: >-
+  His LinkedIn says that he has been working as a consultant on AI for the federal government since January
+  2026 with his company Gradient Insights. More recently, he was identified in a group photo of the National
+  Design Studio Staff.
+positions:
+
+- id: nds-jak
+  type: consultant
+  category: builder
+  agency: NDS
+  source:
+  - https://www.linkedin.com/in/markojak/
+  project: modernization
+  start_date: 2026-01-XX
+  start_date_truth: guessed
