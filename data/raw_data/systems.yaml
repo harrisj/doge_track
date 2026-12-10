@@ -20,7 +20,7 @@
     ao_truth: verified
     source: https://storage.courtlistener.com/recap/gov.uscourts.dcd.277150/gov.uscourts.dcd.277150.73.2.pdf
 
-- name: Acquistions and Grants Exchange
+- name: Acquisitions and Grants Exchange
   type: internal
   id: agx
   acronym: AGX
@@ -1038,6 +1038,37 @@
     date_revoked: 2025-03-28
     date_revoked_truth: verified
     source: https://storage.courtlistener.com/recap/gov.uscourts.dcd.277150/gov.uscourts.dcd.277150.80.5.pdf
+
+- name: Global Acquisition and Assistance System
+  id: glaas
+  acronym: GLAAS
+  agency: USAID
+  type: internal
+  category: obligations
+  project: spending
+  description: >-
+    A procurement system that supports acquisition and assistance management by automating all aspects
+    of the procurement life cycle, including procurement planning, requisition, solicitation/funding opportunity,
+    award, and closeout.
+  access:
+  - id: glaas-farritor
+    type: admin
+    name: Luke Farritor
+    date_granted: 2025-01-30
+    date_grant_truth: reported
+    source:
+    - https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+    - >-
+      https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/04/cache-d-b-db005314-e34b-4a4a-be19-256f0aeec786-f61f3916997c61b45c7a778442e99aa80534c64efd978952c1e3e08f67d8dc7d-nicholas-z-enrich-statement-for-the-record-1.pdf
+  - id: glaas-kliger
+    type: admin
+    name: Gavin Kliger
+    date_granted: 2025-01-30
+    date_grant_truth: reported
+    source:
+    - https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+    - >-
+      https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/04/cache-d-b-db005314-e34b-4a4a-be19-256f0aeec786-f61f3916997c61b45c7a778442e99aa80534c64efd978952c1e3e08f67d8dc7d-nicholas-z-enrich-statement-for-the-record-1.pdf
 
 - name: Google Drive
   acronym: Google
@@ -2617,6 +2648,35 @@
   sorn: >-
     https://www.federalregister.gov/documents/2006/10/16/E6-17069/privacy-act-of-1974-notice-of-a-new-system-of-records
   agency: GSA
+
+- name: Phoenix
+  id: phoenix
+  agency: USAID
+  type: internal
+  project: spending
+  category: obligations
+  description: >-
+    The USAID system to process commitments and obligations associated with acquisition and assistance
+    actions.
+  access:
+  - id: phoenix-farritor
+    type: admin
+    name: Luke Farritor
+    date_granted: 2025-01-30
+    date_grant_truth: reported
+    source:
+    - https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+    - >-
+      https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/04/cache-d-b-db005314-e34b-4a4a-be19-256f0aeec786-f61f3916997c61b45c7a778442e99aa80534c64efd978952c1e3e08f67d8dc7d-nicholas-z-enrich-statement-for-the-record-1.pdf
+  - id: phoenix-kliger
+    type: admin
+    name: Gavin Kliger
+    date_granted: 2025-01-30
+    date_grant_truth: reported
+    source:
+    - https://www.washingtonpost.com/opinions/2025/02/24/musk-doge-usaid-cuts-dc/
+    - >-
+      https://democrats-foreignaffairs.house.gov/wp-content/uploads/2026/04/cache-d-b-db005314-e34b-4a4a-be19-256f0aeec786-f61f3916997c61b45c7a778442e99aa80534c64efd978952c1e3e08f67d8dc7d-nicholas-z-enrich-statement-for-the-record-1.pdf
 
 - name: Phone Social Security Number Application Process data
   id: pssnap
