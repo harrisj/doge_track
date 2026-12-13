@@ -128,7 +128,7 @@ were actually detailed to the agency listed below.
     <tr>
       <th>Agency</th>
       <th>Name</th>
-      <th class="hidden sm:table-cell">Age</th>
+      <th class="hidden sm:table-cell">Age joined</th>
       <th>Start</th>
       <th class="hidden md:table-cell">Skill</th>
       <th>Detailed To</th>
@@ -140,7 +140,7 @@ were actually detailed to the agency listed below.
     <tr class="my-table-sm text-left {% if person_from_agency_id != last_agency %}border-t-black border-t-2{% end %}">
       <td class="align-top">{%@ Atoms::AgencyLink person_from_agency_id %}</td>
       <td class="align-top">{%@ Atoms::PersonLink person %}</td>
-      <td class="align-top hidden sm:table-cell">{{ person.age }}</td>
+      <td class="align-top hidden sm:table-cell">{{ person.age_joined }}</td>
       <td class="align-top my-date"><nobr>{%@ Atoms::DateLabel person.start_date, padding: :filled %}</nobr></td>
       <td class="align-top hidden md:table-cell">{{ person_skill(person) }}</td>
       <td class="align-top">{%@ Atoms::AgenciesList person.positions.map(&:agency).compact.uniq %}</td>
@@ -149,4 +149,5 @@ were actually detailed to the agency listed below.
   {% end %}
   </tbody>
 </table>
+<p class="text-sm italic mt-1">Ages are as reported by media sources when each person joined DOGE and may not be accurate.</p>
 {% end %}

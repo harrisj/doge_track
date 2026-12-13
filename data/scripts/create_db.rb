@@ -82,7 +82,7 @@ DB.create_table! :people do
   string :slug, null: false, unique: true
   string :association, null: false, default: 'confirmed'
   string :custom_path
-  integer :age
+  integer :age_joined
   string :skill
   boolean :own_page, null: false, default: false
   string :blurb

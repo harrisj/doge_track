@@ -1,7 +1,8 @@
 {%@ Atoms::Title title: person.name %}
 
 <div class="my-text leading-nums">
-  <div class="leading-none">{% if person.skill %}{{ person.skill | titleize }}{% end %}{% if person.age %}, age {{ person.age }}{% end %}{% if person.linkedin %} <a aria-label="LinkedIn profile" href="{{person.linkedin}}"><i class="fa-brands fa-linkedin"></i></a>{% end %} <a class="permalink" aria-label="Direct link to this person" href="#{{person.slug}}"><i class="fa-sharp fa-solid fa-link"></i></a></div>
+  <div class="leading-none">{% if person.skill %}<strong>{{ person.skill | titleize }}</strong>{% end %}{% if person.linkedin %} <a aria-label="LinkedIn profile" href="{{person.linkedin}}"><i class="fa-brands fa-linkedin"></i></a>{% end %} <a class="permalink" aria-label="Direct link to this person" href="#{{person.slug}}"><i class="fa-sharp fa-solid fa-link"></i></a></div>
+  {% if person.age_joined %}<div><strong>Age in 2025:</strong> {{ person.age_joined }}{% end %}</div>
   {% if person.association == 'possible' %}
   <div class="mt-2 mb-2">
     <div class="flex items-start gap-2">

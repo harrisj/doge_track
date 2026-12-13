@@ -94,7 +94,7 @@ The database file is at `data/doge.db`. When possible, use the SQLite MCP tools 
 | Table | Key Columns | Notes |
 |-------|-------------|--------|
 | `agencies` | id, slug, short_name, parent_id, doge_base | Hierarchical (parent_id), slug unique |
-| `people` | name (PK), slug, sort_name, association, own_page, age | association: confirmed/auxiliary/possible; own_page boolean |
+| `people` | name (PK), slug, sort_name, association, own_page, age_joined | association: confirmed/auxiliary/possible; own_page boolean |
 | `positions` | id, type, category, work_schedule, agency_id, name, doge_alias_id, from_agency_id, start_date, end_date, sort_date | Full federal position schema with EDTF date fields |
 | `events` | id, type, date, sort_date, time, text | Event records with linkified_text field |
 | `cases` | case_no (PK), name, description, date_filed, link, status | |
