@@ -23,9 +23,11 @@ task :test_site do
 end
 
 require 'minitest/test_task'
+# NOTE: this block runs at Rakefile load time — do not set ENV here.
+# test_prelude sets the env inside the test subprocess instead.
 Minitest::TestTask.create(:test) do |t| # add on to the test task
-  ENV['BRIDGETOWN_ENV'] = 'test'
   t.warning = false
+  t.test_prelude = %(ENV["BRIDGETOWN_ENV"] = "test")
 end
 
 desc 'Runs the clean command'
@@ -36,8 +38,14 @@ end
 namespace :frontend do
   desc 'Build the frontend with esbuild for deployment'
   task :build do
-    sh 'touch frontend/styles/jit-refresh.css' if ENV['BRIDGETOWN_ENV'] == 'production'
+    # jit-refresh.css is gitignored; create it on every build so clean checkouts (CI/Render) can
+    # resolve the `@import "jit-refresh.css"` in frontend/styles/index.css.
+    sh 'touch frontend/styles/jit-refresh.css'
     sh 'yarn run esbuild'
+    # esbuild exits 0 even when the PostCSS step fails and emits a stub CSS file —
+    # refuse to ship an unstyled site
+    largest_css = Dir.glob('output/_bridgetown/static/index.*.css').map { |f| File.size(f) }.max || 0
+    abort "frontend:build emitted only #{largest_css}B of CSS (expected >50KB); aborting deploy" if largest_css < 50_000
   end
 
   desc 'Watch the frontend with esbuild during development'
