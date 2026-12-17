@@ -132,23 +132,26 @@ module Builders
 
     def generate_agencies_json
       file = site.in_destination_dir('api', 'agencies.json')
-      agencies = Agency.eager(:events, :positions).order_by(:id).all
+      agencies = Agency.eager(positions: [:agency, :from_agency, { sources: :publisher }]).order_by(:id).all
       doge_base_ids = Agency.select(:id).where(doge_base: true).map(&:id)
+
+      # Fetch each agency's events once instead of once per output file
+      events_by_agency = agencies.to_h { |a| [a.id, a.all_events] }
 
       out = agencies.map do |a|
         h = agency_ref(a)
-        h[:num_events] = a.all_events.count
+        h[:num_events] = events_by_agency[a.id].size
         h[:num_positions] = a.positions.count
         h[:num_doge] = a.positions.count { |p| doge_base_ids.include?(p.agency_id) || p.doge_alias_id }
         h
       end
 
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       # Now write each agency
       agencies.each do |a|
         h = agency_ref(a)
-        h[:events] = a.all_events.map { |e| event_record(e) }
+        h[:events] = events_by_agency[a.id].map { |e| event_record(e) }
         h[:positions] = a.positions.map { |p| position_record(p) }
         h[:details_from] = a.details_from.map { |p| position_record(p) }
         h[:systems] = a.all_systems.map do |govt_system|
@@ -162,13 +165,19 @@ module Builders
 
         file = site.in_destination_dir('api', 'agencies', "#{a.slug}.json")
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(h))
+        File.write(file, JSON.generate(h))
       end
     end
 
     def generate_people_json
       file = site.in_destination_dir('api', 'people.json')
-      people = Person.eager(:events, :positions).order_by('sort_name').all
+      people = Person.eager(
+        :doge_aliases,
+        { events: [:agencies, :people, :doge_aliases, :projects, { sources: :publisher }] },
+        { positions: [:agency, :from_agency, { sources: :publisher }] },
+        affiliations: :entity,
+        system_roles: [:person, :agency, :govt_system, { sources: :publisher }]
+      ).order_by('sort_name').all
 
       out = people.map do |person|
         h = person_ref(person)
@@ -182,7 +191,7 @@ module Builders
         h
       end
 
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       people.each do |person|
         h = person.to_hash
@@ -194,12 +203,12 @@ module Builders
 
         file = site.in_destination_dir('api', 'people', "#{person.slug}.json")
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(h))
+        File.write(file, JSON.generate(h))
       end
     end
 
     def generate_events_json
-      events = Event.eager(:agencies, :people, :doge_aliases, :sources).order_by('date').all
+      events = Event.eager(:agencies, :people, :doge_aliases, :projects, sources: :publisher).order_by('date').all
 
       out = events.map do |event|
         h = event.to_hash
@@ -217,12 +226,12 @@ module Builders
 
       file = site.in_destination_dir('api', 'events.json')
       FileUtils.mkdir_p(File.dirname(file))
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       events.each_with_index do |event, i|
         file = site.in_destination_dir('api', 'events', "#{event.id}.json")
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(out[i]))
+        File.write(file, JSON.generate(out[i]))
       end
     end
 
@@ -239,20 +248,21 @@ module Builders
       end
 
       file = site.in_destination_dir('api', 'aliases.json')
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
     end
 
     def generate_systems_json
-      systems = GovtSystem.eager(:system_roles).all
+      systems = GovtSystem.eager(:agency, :projects,
+                                 system_roles: [:person, :agency, { sources: :publisher }]).all
       out = systems.map { |x| system_record(x) }
 
       file = site.in_destination_dir('api', 'systems.json')
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       systems.each do |x|
         file = site.in_destination_dir('api', 'systems', "#{x.id}.json")
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(system_record(x)))
+        File.write(file, JSON.generate(system_record(x)))
       end
     end
 
@@ -272,12 +282,15 @@ module Builders
 
       file = site.in_destination_dir('api', 'index.json')
       FileUtils.mkdir_p(File.dirname(file))
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
     end
 
     def generate_projects_json
       file = site.in_destination_dir('api', 'projects.json')
-      projects = Project.eager_graph(:events, :govt_systems).all
+      projects = Project.order(:id).eager(
+        events: [:agencies, :people, :doge_aliases, :projects, { sources: :publisher }],
+        govt_systems: [:agency, :projects, { system_roles: [:person, :agency, { sources: :publisher }] }]
+      ).all
 
       out = projects.map do |project|
         out = project_ref(project)
@@ -286,7 +299,7 @@ module Builders
         out
       end
 
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       projects.each do |project|
         file = site.in_destination_dir('api', 'projects', "#{project.id}.json")
@@ -294,7 +307,7 @@ module Builders
         out[:events] = project.events.map { |e| event_record(e) }
         out[:systems] = project.govt_systems.map { |s| system_record(s) }
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(out))
+        File.write(file, JSON.generate(out))
       end
     end
 
@@ -306,26 +319,54 @@ module Builders
         entity_ref(entity)
       end
 
-      File.write(file, JSON.pretty_generate(out))
+      File.write(file, JSON.generate(out))
 
       entities.each do |entity|
         file = site.in_destination_dir('api', 'entities', "#{entity.id}.json")
         out = entity_record(entity)
         FileUtils.mkdir_p(File.dirname(file))
-        File.write(file, JSON.pretty_generate(out))
+        File.write(file, JSON.generate(out))
       end
     end
 
+    # Each API section is independent (read-only DB, disjoint output files),
+    # so generate them in forked workers. Falls back to serial on platforms
+    # without fork(2). Workers exit without running at_exit hooks.
+    API_JOBS = %i[
+      generate_agencies_json
+      generate_people_json
+      generate_events_json
+      generate_systems_json
+      generate_doge_aliases_json
+      generate_projects_json
+      generate_entities_json
+      generate_index_json
+    ].freeze
+
     def build
       hook :site, :post_write do |_|
-        generate_agencies_json
-        generate_people_json
-        generate_events_json
-        generate_systems_json
-        generate_doge_aliases_json
-        generate_projects_json
-        generate_entities_json
-        generate_index_json
+        if Process.respond_to?(:fork)
+          # Disconnect before forking so children don't inherit a usable
+          # handle to the parent's SQLite connection; they reconnect lazily.
+          Sequel::Model.db.disconnect
+          pids = API_JOBS.to_h do |job|
+            pid = fork do
+              send(job)
+              exit!(0)
+            rescue StandardError => e
+              warn "#{job} failed: #{e.class}: #{e.message}\n#{Array(e.backtrace).first(10).join("\n")}"
+              exit!(1)
+            end
+            [job, pid]
+          end
+          failed = pids.filter_map do |job, pid|
+            _, status = Process.wait2(pid)
+            job unless status.success?
+          end
+          raise "API generation failed: #{failed.join(', ')}" if failed.any?
+        else
+          API_JOBS.each { |job| send(job) }
+        end
       end
     end
   end
