@@ -329,9 +329,8 @@ module Builders
       end
     end
 
-    # Each API section is independent (read-only DB, disjoint output files),
-    # so generate them in forked workers. Falls back to serial on platforms
-    # without fork(2). Workers exit without running at_exit hooks.
+    # Sections are independent; run them serially. Forking was measured to
+    # save only ~0.3s here and isn't worth the sqlite/fork complications.
     API_JOBS = %i[
       generate_agencies_json
       generate_people_json
@@ -345,28 +344,7 @@ module Builders
 
     def build
       hook :site, :post_write do |_|
-        if Process.respond_to?(:fork)
-          # Disconnect before forking so children don't inherit a usable
-          # handle to the parent's SQLite connection; they reconnect lazily.
-          Sequel::Model.db.disconnect
-          pids = API_JOBS.to_h do |job|
-            pid = fork do
-              send(job)
-              exit!(0)
-            rescue StandardError => e
-              warn "#{job} failed: #{e.class}: #{e.message}\n#{Array(e.backtrace).first(10).join("\n")}"
-              exit!(1)
-            end
-            [job, pid]
-          end
-          failed = pids.filter_map do |job, pid|
-            _, status = Process.wait2(pid)
-            job unless status.success?
-          end
-          raise "API generation failed: #{failed.join(', ')}" if failed.any?
-        else
-          API_JOBS.each { |job| send(job) }
-        end
+        API_JOBS.each { |job| send(job) }
       end
     end
   end
