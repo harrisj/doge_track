@@ -85,7 +85,7 @@ All YAML files are processed through a series of `data/scripts/validate_*.rb` sc
 
 The schema is generated from Ruby models via `create_db.rb`. All created tables are tracked in the models directory. The database is **fully reproducible** from raw YAML files — it serves as a denormalized operational store for site generation and analysis.
 
-The database file is at `data/doge.db`. When possible, use the SQLite MCP tools to query the database rather than CLI tools.
+The database file is at `data/doge.db`. When possible, use the SQLite MCP tools to query the database rather than CLI tools. **Prerequisite:** call `sqlite__open_database` with the full path (e.g. `data/doge.db`) first — the other MCP tools will fail with "Database file does not exist" if the DB hasn't been opened. Pass the database name/path returned by `open_database` (not bare `doge.db`) in subsequent `database_info`/`list_tables`/`execute_read_query` calls.
 
 **Table Count:** 29 total tables (15 core entity tables + 13 junction/association tables + 1 special `questions` table)
 **Record Types:** agencies, people, positions, events, cases, systems, roles, exec_orders, sources, publishers, projects, entities, aliases, affiliations, questions
