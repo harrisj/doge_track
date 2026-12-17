@@ -271,22 +271,25 @@ def load_interagency_events
   YAML.unsafe_load_file(File.join(YAML_DIR, 'interagency.yaml'), symbolize_names: true)
 end
 
-all_events = load_agencies
-load_publishers
-load_sources
-load_projects
-load_entities
-load_people
-load_aliases
-load_cases
-load_questions
-load_executive_orders
-load_systems
+# Single transaction: avoids one fsync per INSERT (thousands of rows)
+DB.transaction do
+  all_events = load_agencies
+  load_publishers
+  load_sources
+  load_projects
+  load_entities
+  load_people
+  load_aliases
+  load_cases
+  load_questions
+  load_executive_orders
+  load_systems
 
-all_events += load_interagency_events
+  all_events += load_interagency_events
 
-sorted_events = all_events.each_with_index.sort_by { |e, idx| [EDTF.parse(e[:date].to_s), idx] }.map(&:first)
+  sorted_events = all_events.each_with_index.sort_by { |e, idx| [EDTF.parse(e[:date].to_s), idx] }.map(&:first)
 
-sorted_events.each do |event|
-  create_event(event)
+  sorted_events.each do |event|
+    create_event(event)
+  end
 end
