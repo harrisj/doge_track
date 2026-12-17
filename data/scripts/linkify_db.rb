@@ -90,12 +90,11 @@ end
 
 # Work items: [table_key, record_key, column, raw_text, strip_p]. Values are
 # computed in-process, then applied in one transaction.
-ITEMS = [].freeze
-ExecutiveOrder.all.each { |eo| ITEMS << [:executive_orders, eo.id, 'linkified_summary', eo.summary, true] }
-Event.all.each          { |e|  ITEMS << [:events, e.id, 'linkified_text', e.text, true] }
-Agency.all.each         { |a|  ITEMS << [:agencies, a.id, 'linkified_blurb', a.blurb, false] }
-Person.all.each         { |p|  ITEMS << [:people, p.name, 'linkified_blurb', p.blurb, false] }
-DogeAlias.all.each      { |a|  ITEMS << [:doge_aliases, a.id, 'linkified_evidence', a.evidence, true] }
+items = ExecutiveOrder.all.map { |eo| [:executive_orders, eo.id, 'linkified_summary', eo.summary, true] }
+Event.all.each          { |e|  items << [:events, e.id, 'linkified_text', e.text, true] }
+Agency.all.each         { |a|  items << [:agencies, a.id, 'linkified_blurb', a.blurb, false] }
+Person.all.each         { |p|  items << [:people, p.name, 'linkified_blurb', p.blurb, false] }
+DogeAlias.all.each      { |a|  items << [:doge_aliases, a.id, 'linkified_evidence', a.evidence, true] }
 
 def compute_all(items)
   items.map { |table, key, field, text, strip_p| [table, key, field, linkify_text(text, strip_p: strip_p)] }
@@ -103,7 +102,7 @@ end
 
 # Serial on purpose: forking the workers was measured at ~0.27s saved, not
 # worth the sqlite/fork complications.
-results = compute_all(ITEMS)
+results = compute_all(items)
 
 # Dataset updates, not model .update — skips auto_validations on every row
 # (these fields are machine-generated; validating them again is wasted work).
