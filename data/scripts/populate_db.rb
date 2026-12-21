@@ -54,7 +54,7 @@ Affiliation.unrestrict_primary_key
 def create_event(event_hash)
   raise "Event is missing a unique ID: #{event_hash.inspect}" unless event_hash.key? :id
 
-  event_date = event_hash[:date].is_a?(Date) ? event_hash[:date].edtf : event_hash[:date]
+  event_date = event_hash[:date].is_a?(Date) ? EDTF(event_hash[:date]).edtf : event_hash[:date]
 
   event_hash.transform_keys!(event: :text, system: :system_id)
   event_hash[:date] = event_date

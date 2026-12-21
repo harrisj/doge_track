@@ -36,6 +36,7 @@ module Grid
 
     def get_date(date)
       date = EDTF.parse(date) if date.is_a? String
+      date = EDTF(date) unless date.is_a?(EDTF::Period)
       key = date.edtf
 
       @days[key] = DateBlock.new(date: date, agency_id: @agency&.id) if @days[key].nil?

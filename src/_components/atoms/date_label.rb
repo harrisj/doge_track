@@ -7,16 +7,20 @@ module Atoms
   class DateLabel < Bridgetown::Component
     def initialize(date, interval_display: :start, date_format: :compact_year, padding: :none)
       super()
-      @date = if date.is_a? String
+      @date = if date.nil?
+                nil
+              elsif date.is_a? String
                 ::EDTF.parse(date)
-              else
+              elsif date.is_a?(EDTF::Period)
                 date
+              else
+                EDTF(date)
               end
 
       raise ArgumentError, "Interval display #{interval_display} must be :start, :end or :full" unless
         %i[start end full].include?(interval_display)
       raise ArgumentError, "Format #{date_format} unknown" unless %i[compact compact_year
-                                                                     iso human].include?(date_format)
+                                                                     iso].include?(date_format)
 
       @interval_display = interval_display
       @format = date_format
@@ -25,8 +29,8 @@ module Atoms
 
     def display_exact
       if @date.is_a?(EDTF::Interval)
-        min_date = @date.min if @interval_display != :end
-        max_date = @date.max if @interval_display != :start
+        min_date = @date.begin if @interval_display != :end
+        max_date = @date.end if @interval_display != :start
         if min_date && max_date
           display_interval(min_date, max_date)
         else
@@ -63,8 +67,6 @@ module Atoms
         <<~HTML.chomp
           <abbr title="#{text -> { humanized }}">#{text -> { @date.strftime('%Y-%m-XX') }}</abbr>
         HTML
-      when :human
-        text -> { @date.humanize }
       end
     end
 
@@ -84,8 +86,6 @@ module Atoms
         <<~HTML.chomp
           <abbr title="#{text -> { humanized }}">#{text -> { @date.strftime('c.%Y-%m-%d') }}</abbr>
         HTML
-      when :human
-        text -> { @date.humanize }
       end
     end
 
@@ -105,8 +105,6 @@ module Atoms
         <<~HTML.chomp
           <abbr title="#{text -> { humanized }}">#{text -> { @date }}?</abbr>
         HTML
-      when :human
-        text -> { @date.humanize }
       end
     end
 
@@ -125,9 +123,6 @@ module Atoms
         <<~HTML.chomp
           <abbr title="#{text -> { description }}">#{text -> { min_date.strftime('%Y-%m-%d') }}–#{text -> { max_date.strftime('%Y-%m-%d') }}</abbr>
         HTML
-      when :human
-        interval_text = "from #{min_date.strftime('%b %d, %Y')} to #{max_date.strftime('%b %d, %Y')}"
-        "<abbr title=\"#{description}\">#{interval_text}</abbr>"
       end
     end
 
@@ -159,8 +154,6 @@ module Atoms
         <<~HTML.chomp
           #{text -> { single_date.strftime('%Y-%m-%d') }}
         HTML
-      when :human
-        text -> { single_date.humanize }
       end
     end
 

@@ -4,6 +4,7 @@ require 'yaml'
 require 'date'
 require 'edtf'
 require 'shortuuid'
+require 'securerandom'
 
 questions_file = File.join(File.dirname(__FILE__), '..', 'raw_data', 'questions.yaml')
 questions = YAML.unsafe_load(File.read(questions_file), symbolize_names: true)

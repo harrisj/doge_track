@@ -7,7 +7,11 @@ module Grid
 
     def initialize(date:, agency_id: nil)
       super()
-      @date = date
+      @date = if date.nil? || date.is_a?(EDTF::Interval) || date.is_a?(EDTF::Period)
+                date
+              else
+                EDTF(date)
+              end
       @agency_id = agency_id
 
       @events = []
@@ -26,11 +30,14 @@ module Grid
     end
 
     # Intervals can have open/unknown bounds (eg. "../2025-12-31"), which makes
-    # #min return nil. Fall back to the other bound so sorting never sees nil.
+    # the bound nil. Fall back to the other bound so sorting never sees nil.
     def sort_date_value
       return @date unless @date.is_a?(EDTF::Interval)
 
-      @date.max || @date.min
+      value = @date.end || @date.begin
+      return unless value
+
+      value.is_a?(EDTF::Period) ? value : EDTF(value)
     end
 
     def <=>(other)

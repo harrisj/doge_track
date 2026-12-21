@@ -8,8 +8,10 @@ class EdtfFormat
     @date = if date.is_a? String
               EDTF.parse(date)
             else
-              date
+              date.nil? || date.is_a?(EDTF::Period) ? date : EDTF(date)
             end
+
+    raise ArgumentError, "Format #{format} unknown" unless %i[compact compact_year iso].include?(format)
 
     @format = format
     @filled = filled
@@ -28,25 +30,19 @@ class EdtfFormat
       "#{'  ' if fill?}#{date.strftime('%-m/%d/%y')}"
     when :iso
       "#{'  ' if fill?}#{date.strftime('%Y-%m-%d')}"
-    when :human
-      date.humanize
     end
   end
 
   def display_interval
-    min_date = @date.min
-    max_date = @date.max
+    min_date = @date.begin
+    max_date = @date.end
     return '' if min_date.nil? && max_date.nil?
 
     min_date ||= max_date
     max_date ||= min_date
     return display_exact(min_date) if min_date == max_date
 
-    if @format == :human
-      "from #{display_exact(min_date)} to #{display_exact(max_date)}"
-    else
-      "#{display_exact(min_date)}–#{display_exact(max_date)}"
-    end
+    "#{display_exact(min_date)}–#{display_exact(max_date)}"
   end
 
   def display_unspecified
@@ -60,8 +56,6 @@ class EdtfFormat
       "#{'  ' if fill?}<abbr title=\"#{humanized}\">#{@date.strftime('%-m/XX/%y')}</abbr>"
     when :iso
       "#{'  ' if fill?}<abbr title=\"#{humanized}\">#{@date.strftime('%Y-%m-XX')}</abbr>"
-    when :human
-      @date.humanize
     end
   end
 
@@ -75,8 +69,6 @@ class EdtfFormat
       "<abbr title=\"#{humanized}\">#{@date.strftime('c.%-m/%d/%y')}</abbr>"
     when :iso
       "<abbr title=\"#{humanized}\">c.#{@date}</abbr>"
-    when :human
-      @date.humanize
     end
   end
 
@@ -90,8 +82,6 @@ class EdtfFormat
       "<abbr title=\"#{humanized}\">#{@date.strftime('%-m/%d/%y?')}</abbr>"
     when :iso
       "<abbr title=\"#{humanized}\">#{@date}?</abbr>"
-    when :human
-      @date.humanize
     end
   end
 

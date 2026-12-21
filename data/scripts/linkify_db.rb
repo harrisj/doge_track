@@ -3,7 +3,6 @@
 require 'date'
 require 'yaml'
 require 'fileutils'
-require 'edtf-humanize'
 require 'kramdown'
 
 require 'sequel'

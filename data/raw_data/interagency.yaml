@@ -15,7 +15,7 @@
   - OPM
   id: cSecvrNE
 
-- date: 2025-01-(21)~
+- date: 2025-01-~21
   type: interagency
   event: >-
     Future DOGE employee Justin Fox is contacted by Anthony Armstrong and is recruited to work there by
@@ -149,24 +149,6 @@
   - OPM
   id: gxS5QPey
 
-- date: 2025-02-XX
-  type: interagency
-  fuzz: time is just given as February
-  event: >-
-    A whistleblower reports attending a meeting with USDS Administrator Amy Gleason, the SSA CIO Scott
-    Coulter and several other DOGE staffers at the agency. The whistleblower reports that Gleason did
-    not contribute to the meeting and was clearly not directing DOGE activities at the agency.
-  source: https://www.hsgac.senate.gov/wp-content/uploads/DOGE_REPORT_FINAL_7.pdf
-  interagency_doge_reps:
-    DOGE:
-    - Amy Gleason
-    SSA:
-    - Scott Coulter
-  agency:
-  - DOGE
-  - SSA
-  id: 2I503GMI
-
 - date: 2025-02-01
   type: interagency
   event: >-
@@ -188,6 +170,24 @@
   - GSA
   - Education
   id: 4N50QXtI
+
+- date: 2025-02-XX
+  type: interagency
+  fuzz: time is just given as February
+  event: >-
+    A whistleblower reports attending a meeting with USDS Administrator Amy Gleason, the SSA CIO Scott
+    Coulter and several other DOGE staffers at the agency. The whistleblower reports that Gleason did
+    not contribute to the meeting and was clearly not directing DOGE activities at the agency.
+  source: https://www.hsgac.senate.gov/wp-content/uploads/DOGE_REPORT_FINAL_7.pdf
+  interagency_doge_reps:
+    DOGE:
+    - Amy Gleason
+    SSA:
+    - Scott Coulter
+  agency:
+  - DOGE
+  - SSA
+  id: 2I503GMI
 
 - date: 2025-02-02
   type: interagency
@@ -561,7 +561,7 @@
   - Treasury
   id: 5ATjrwp0
 
-- date: 2025-02-(26)~
+- date: 2025-02-~26
   type: interagency
   fuzz: Date is just given as "Late February"
   event: >-
@@ -616,6 +616,22 @@
   project: spending
   id: 7Nmk2w0G
 
+- date: 2025-03-01
+  type: report
+  comment: Actual start date in March unknown
+  event: >-
+    The Government Accountability Office (GAO) starts an audit of how DOGE has handled data at several
+    agencies.
+  source: https://www.wired.com/story/gao-audit-elon-musk-doge-government-agencies/
+  agency:
+  - DOL
+  - Education
+  - DHS
+  - Treasury
+  - SSA
+  - OPM
+  id: hocQ5vQK
+
 - date: 2025-03-XX
   type: official
   event: >-
@@ -634,22 +650,6 @@
   - SSA
   id: 4XjaSBw5
 
-- date: 2025-03-01
-  type: report
-  comment: Actual start date in March unknown
-  event: >-
-    The Government Accountability Office (GAO) starts an audit of how DOGE has handled data at several
-    agencies.
-  source: https://www.wired.com/story/gao-audit-elon-musk-doge-government-agencies/
-  agency:
-  - DOL
-  - Education
-  - DHS
-  - Treasury
-  - SSA
-  - OPM
-  id: hocQ5vQK
-
 - date: 2025-03-03
   type: disruption
   event: >-
@@ -667,7 +667,7 @@
   - ICE
   id: 2WJYQD7F
 
-- date: 2025-03-(03)~
+- date: 2025-03-~03
   type: interagency
   event: >-
     DOE staff (mostly from DOGE) meet exclusively with DOGE staff from both OPM and GSA to discuss DOI's
@@ -898,7 +898,7 @@
   - State
   id: 5I93aBEn
 
-- date: 2025-03-(24)~
+- date: 2025-03-~24
   type: disruption
   fuzz: Source mentions it was on or about this date
   event: >-
@@ -1073,7 +1073,7 @@
   - CISA
   id: 2SR8EJa8
 
-- date: 2025-04-(07)~
+- date: 2025-04-~07
   type: interagency
   event: >-
     Kristi Noem sends a memo asking for SSA cooperation to identify immigrants with social security numbers
@@ -1137,7 +1137,7 @@
   - ICE
   id: b3H44hoj
 
-- date: 2025-04-(08)~
+- date: 2025-04-~08
   type: interagency
   event: >-
     An office at SSA that handles inter-agency affairs is notified of a request by DHS to add death dates
@@ -1254,7 +1254,7 @@
   - SBA
   id: 3J3t5FxO
 
-- date: 2025-04-(12)?
+- date: 2025-04-?12
   type: access
   fuzz: >-
     Date isn't given, assuming this is after Leland Dudek signed data sharing agreement, but it's possible
@@ -1308,7 +1308,7 @@
   - GSA
   id: 4Dk4zhPh
 
-- date: 2025-04-(25)~
+- date: 2025-04-~25
   type: interagency
   event: "DHS sends SSA an list of 2.7 million individuals that they want to be declared in NUMIDENT,
     who would then be dead in the Death Master File. The SSA team is startled by this action, since they
@@ -1353,6 +1353,20 @@
   - NASA
   id: XTNDoswP
 
+- date: 2025-05-01
+  type: interagency
+  event: >-
+    A glimpse of Luke Farritor's visible calendar in a Fox News DOGE profile includes a "connect" with
+    OMB about the National Science Foundation.
+  interagency_doge_reps:
+    NSF:
+    - Luke Farritor
+  agency:
+  - NSF
+  - OMB
+  source: https://www.bloomberg.com/features/2025-luke-farritor-doge/
+  id: 5thSMkbE
+
 - date: 2025-05-XX
   type: interagency
   fuzz: No other specific date information is given
@@ -1372,20 +1386,6 @@
   source: >-
     https://www.govexec.com/management/2025/06/white-house-holds-meetings-new-postal-leadership-doge-and-treasury-discuss-reforming-usps/406202/
   id: 36WoUM5z
-
-- date: 2025-05-01
-  type: interagency
-  event: >-
-    A glimpse of Luke Farritor's visible calendar in a Fox News DOGE profile includes a "connect" with
-    OMB about the National Science Foundation.
-  interagency_doge_reps:
-    NSF:
-    - Luke Farritor
-  agency:
-  - NSF
-  - OMB
-  source: https://www.bloomberg.com/features/2025-luke-farritor-doge/
-  id: 5thSMkbE
 
 - date: 2025-05-05
   type: interagency
@@ -1502,7 +1502,7 @@
   - Census
   id: 3zmjW3zT
 
-- date: 2025-05-(20)~
+- date: 2025-05-~20
   type: interagency
   event: >-
     In a meeting with SSA staff, Jon Koval confirms that the goal of declaring 2.7 million individuals
@@ -1639,7 +1639,7 @@
   - FDA
   id: 5Gti8aTf
 
-- date: 2025-06-(05)~
+- date: 2025-06-~05
   type: disruption
   event: >-
     Concerned by people questioning his continued authority, Steve Davis reportedly taps Anthony Armstrong,
@@ -2024,7 +2024,7 @@
   - OMB
   id: TXsbSUw4
 
-- date: 2025-08-(03)~
+- date: 2025-08-~03
   type: interagency
   fuzz: Date given is "a short time after" the AI task force is created
   event: >-

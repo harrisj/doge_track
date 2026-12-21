@@ -4,6 +4,7 @@ require 'yaml'
 require 'date'
 require 'edtf'
 require 'shortuuid'
+require 'securerandom'
 require 'fileutils'
 
 PEOPLE_DIR = File.join(File.dirname(__FILE__), '..', 'raw_data', 'people')

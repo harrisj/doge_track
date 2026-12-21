@@ -17,7 +17,7 @@ module Grid
       @first_date = Date.new(@year, @month, 1)
       @last_date = Date.new(@year, @month, -1)
 
-      day_unknown = Date.new(@year, @month, 1).unspecified!(:month)
+      day_unknown = EDTF(Date.new(@year, @month, 1)).with(unspecified: :month)
       @undated = DateBlock.new(date: day_unknown)
 
       @days = {}
@@ -39,7 +39,8 @@ module Grid
 
     def get_date(date)
       date = EDTF.parse(date) if date.is_a? String
-      date = date.min if date.is_a?(EDTF::Interval) && date.min
+      date = date.begin if date.is_a?(EDTF::Interval) && date.begin
+      date = EDTF(date) if date.is_a?(Date) && !date.is_a?(EDTF::Period)
 
       if date.unspecified? :day
         @undated

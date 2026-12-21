@@ -23,7 +23,7 @@ end %}
     if person.skill.nil?
       ''
     else
-      person.skill.titleize
+      Bridgetown::Utils.titleize_slug(person.skill)
     end
   end
 %}

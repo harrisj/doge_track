@@ -13,9 +13,9 @@ module DtUtils
 
     return nil unless parsed
 
-    if parsed.respond_to?(:min) && parsed.respond_to?(:max)
-      min_date = parsed.min
-      max_date = parsed.max
+    if parsed.is_a?(EDTF::Interval)
+      min_date = parsed.begin
+      max_date = parsed.end
       if min_date && max_date
         [min_date.to_date, max_date.to_date]
       elsif min_date

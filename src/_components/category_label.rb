@@ -37,7 +37,7 @@ class CategoryLabel
   end
 
   def category_text
-    @category&.titleize
+    @category ? Bridgetown::Utils.titleize_slug(@category) : nil
   end
 
   def render_in(_view_context)

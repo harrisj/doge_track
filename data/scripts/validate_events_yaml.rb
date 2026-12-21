@@ -4,6 +4,7 @@ require 'yaml'
 require 'date'
 require 'edtf'
 require 'shortuuid'
+require 'securerandom'
 
 SCRIPTS_DIR = File.join(File.dirname(__FILE__), '..', 'scripts')
 AGENCIES_DIR = File.join(SCRIPTS_DIR, '..', 'raw_data', 'agencies')
@@ -15,7 +16,8 @@ def validate_event(event)
     event[:id] = ShortUUID.shorten(id)[0...8]
   end
 
-  event.except!(:source_name, :source_title)
+  event.delete(:source_name)
+  event.delete(:source_title)
 
   raise "Event #{event.inspect} has no source" unless event.key?(:source)
 

@@ -10,7 +10,7 @@ module Builders
     def format_date(value, format = '%-m/%d/%y')
       return nil if value.nil?
 
-      date = value.is_a?(EDTF::Interval) ? (value.min || value.max) : value
+      date = value.is_a?(EDTF::Interval) ? (value.begin || value.end) : value
       return nil if date.nil?
 
       date.strftime(format)
