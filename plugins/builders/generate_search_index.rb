@@ -173,11 +173,14 @@ module Builders
 
     def generate_out
       out = []
-      out += Person.all.map { |p| person_record(p) }
+      people = Person.eager_graph(positions: [{ agency: [:parent] }, :from_agency]).all
+      out += people.map { |p| person_record(p) }
       # out += Position.all.map { |p| position_record(p) }
-      out += Agency.all.map { |a| agency_record(a) }
-      out += Event.all.map { |e| event_record(e) }
-      out += GovtSystem.all.map { |s| system_record(s) }
+      out += Agency.eager(:children).all.map { |a| agency_record(a) }
+      events = Event.eager_graph(:people, :doge_aliases, :agencies).all
+      out += events.map { |e| event_record(e) }
+      systems = GovtSystem.eager_graph(system_roles: { sources: :publisher }, agency: []).all
+      out += systems.map { |s| system_record(s) }
       out += site.resources.map { |r| doc_record(r) }
       out.compact
     end

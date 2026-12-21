@@ -20,9 +20,8 @@ class Event < Sequel::Model
 
   one_to_many :questions
 
-  # FIXME
   def sort_date
-    date
+    date&.to_s
   end
 
   # Query helpers
@@ -32,7 +31,7 @@ class Event < Sequel::Model
 
   # Max date
   def self.max_date
-    Date.parse(Event.max(:date))
+    DtUtils.parse_interval(Event.max(:date))&.last || Date.today
   end
 
   # Interval helper methods
