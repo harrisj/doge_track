@@ -5,7 +5,7 @@ require_relative '../../src/_data/month_totals'
 
 class TestMonthTotals < Bridgetown::Test
   PositionDouble = Struct.new(:start_date, :end_date, :agency_id, keyword_init: true) do
-    def min_interval_to_date(_field)
+    def min_date_interval_to_date(_field)
       nil
     end
 

@@ -46,7 +46,7 @@ pattern = re.compile(r'^(2024|2025)-\d{2}-\d{2}(~?)$')
 yaml.add_implicit_resolver(u'!edtf', pattern)
 ```
 
-It is possible that I might add more complicated date representations going forward (EDTF is amazing), but otherwise you can also make sure to strip a trailing ~ from date strings before parsing and look for the `fuzz:` key in the YAML object.
+It is possible that I might add more complicated date representations going forward (EDTF is amazing), but otherwise the `edtf` gem (v5+) parses the `~` and `XX` qualifiers natively — no need to strip or transform the strings before parsing.
 
 If you are using Ruby, like this project is, then you might need to manually parse the dates before using them with the `edtf` gem. Note that I will be an exact date string in the `sort_date` field if you want to just use that, but be wary of false precision ("the middle of March" would be represented as "2025-03-15" possibly)
 

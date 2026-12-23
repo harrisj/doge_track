@@ -80,7 +80,7 @@ class Person < Sequel::Model
       next unless pos.start_date
 
       start_date = pos.start_date
-      start_date = pos.min_interval_to_date(:start_date) if start_date.is_a?(EDTF::Interval)
+      start_date = pos.min_date_interval_to_date(:start_date) if start_date.is_a?(EDTF::Interval)
       month_keys.add(start_date.strftime(key_format))
       end_date = pos.end_date
       end_date = pos.max_date_interval_to_date(:end_date) if end_date.is_a?(EDTF::Interval)

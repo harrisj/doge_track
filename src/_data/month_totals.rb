@@ -111,7 +111,7 @@ module MonthTotals
 
   def resolve_start_date(pos, chart_start_date)
     start_date = pos.start_date
-    start_date = pos.min_interval_to_date(:start_date) || chart_start_date if start_date.is_a?(EDTF::Interval)
+    start_date = pos.min_date_interval_to_date(:start_date) || chart_start_date if start_date.is_a?(EDTF::Interval)
     start_date = chart_start_date if start_date < chart_start_date
 
     start_date
