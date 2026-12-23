@@ -22,12 +22,17 @@ task :test_site do
   Bridgetown::Commands::Build.start
 end
 
-require 'minitest/test_task'
-# NOTE: this block runs at Rakefile load time — do not set ENV here.
-# test_prelude sets the env inside the test subprocess instead.
-Minitest::TestTask.create(:test) do |t| # add on to the test task
-  t.warning = false
-  t.test_prelude = %(ENV["BRIDGETOWN_ENV"] = "test")
+begin
+  require 'minitest/test_task'
+rescue LoadError
+  # Test gems absent in production (BUNDLE_WITHOUT=development,test); skip the test task.
+else
+  # NOTE: this block runs at Rakefile load time — do not set ENV here.
+  # test_prelude sets the env inside the test subprocess instead.
+  Minitest::TestTask.create(:test) do |t| # add on to the test task
+    t.warning = false
+    t.test_prelude = %(ENV["BRIDGETOWN_ENV"] = "test")
+  end
 end
 
 desc 'Runs the clean command'
