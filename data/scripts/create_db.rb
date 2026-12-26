@@ -74,6 +74,8 @@ DB.create_table! :positions do
   string :same_as
 
   string :mou
+
+  string :job_type, null: false, default: 'full-time'
 end
 
 DB.create_table! :people do

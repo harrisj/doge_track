@@ -204,6 +204,19 @@
         "mou": {
             "description": "A link to a MOU if the position has one",
             "type": "string"
+        },
+        "job_type": {
+            "description": "The employment type for the position",
+            "type": "string",
+            "enum": [
+                "full-time",
+                "part-time",
+                "intermittent",
+                "consultant",
+                "other",
+                "unknown"
+            ],
+            "default": "full-time"
         }
     },
     "required": [

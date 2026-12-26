@@ -32,6 +32,7 @@ def apply_position_sort_defaults(pos_hash)
   pos_hash[:sort_date] ||= DEFAULT_POS_SORT_APPOINTED if pos_hash[:type] == 'appointed'
   pos_hash[:sort_date] ||= DEFAULT_POS_SORT_OTHER
   pos_hash[:category] ||= 'unknown'
+  pos_hash[:job_type] ||= 'consultant' if pos_hash[:type] == 'consultant'
 end
 
 # Let us assign primary key
