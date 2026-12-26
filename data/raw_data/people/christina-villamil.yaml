@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schemas/person.json
+---
+name: Christina Bonarrigo Villamil
+sort_name: Villamil
+slug: christina-villamil
+college_graduation_year: 2013
+skill: administrator
+linkedin: https://www.linkedin.com/in/christinabonarrigo/
+blurb: >-
+  Appointed as a Deputy Chief of Staff at OPM, she later moved over to be the Chief of Staff at the National
+  Design Studio before departing in the same month, according to her LinkedIn. September 2026 appears
+  to have been a highly disfunctional time for the National Design Studio. Before OPM, she was the Chief
+  of Staff for a military startup.
+govt_exit_date: 2026-09-XX
+govt_exit_type: resigned
+govt_exit_truth: guessed
+positions:
+
+- id: opm-villamil
+  agency: OPM
+  type: appointed
+  category: enabler
+  title: Deputy Chief of Staff
+  start_date: 2025-01-~20
+  start_date_truth: self-reported
+  end_date: 2026-09-XX
+  end_date_truth: self-reported
+  end_type: resigned
+  source:
+  - https://www.linkedin.com/in/christinabonarrigo/
+  - https://www.wired.com/story/mysterious-nonprofit-spacexai-national-design-studio-elon-musk-doge/
+
+- id: nds-villamil
+  type: appointed
+  category: builder
+  agency: NDS
+  source:
+  - https://www.linkedin.com/in/christinabonarrigo/
+  - https://www.wired.com/story/mysterious-nonprofit-spacexai-national-design-studio-elon-musk-doge/
+  project: modernization
+  start_date: 2026-09-XX
+  start_date_truth: self-reported
+  end_date: 2026-09-XX
+  end_date_truth: self-reported
+  end_type: resigned
+  title: Chief of Staff
