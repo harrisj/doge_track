@@ -3,7 +3,6 @@
 name: David Taggart
 sort_name: Taggart
 slug: david-taggart
-linkedin: https://www.linkedin.com/in/david-r-taggart-aba0123b/
 blurb: >-
   David Taggart was one of the other lawyers affiliated with DOGE to the Nuclear Regulatory Commission
   to eliminate and weaken nuclear regulations for a new crop of venture-backed nuclear startups.
@@ -30,8 +29,28 @@ positions:
   category: enabler
   start_date: 2025-08-XX
   start_date_truth: reported
+  end_date: 2026-04-02
+  end_date_truth: reported
+  end_type: replaced
+  replaced_by: nrc-taggart-advisor
   project:
   - impunity
   - deregulation
   - spending
-  source: https://www.propublica.org/article/trump-nuclear-power-nrc-safety-doge-vought
+  source:
+  - https://www.propublica.org/article/trump-nuclear-power-nrc-safety-doge-vought
+  - https://www.executivegov.com/articles/nrc-matt-pociask-michael-franovich-hired
+
+- id: nrc-taggart-advisor
+  agency: NRC
+  category: wrecker
+  type: demotion
+  title: Special Adviser for Strategic Coordination of Regulatory and Policy Integration
+  title_type: advisor
+  start_date: 2026-04-02
+  start_date_truth: reported
+  source:
+  - https://www.executivegov.com/articles/nrc-matt-pociask-michael-franovich-hired
+  project:
+  - impunity
+  - deregulation
