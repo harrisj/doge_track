@@ -82,12 +82,12 @@ Dir[File.join(RAW_DATA_DIR, '**', '*.yaml')].each do |file|
   end
 end
 
-warn "Meta-validated #{schemas.size} schemas, checked #{checked} data files."
-warn "Skipped #{skipped.size} files without a schema header: #{skipped.join(', ')}" unless skipped.empty?
+# warn "Meta-validated #{schemas.size} schemas, checked #{checked} data files."
+# warn "Skipped #{skipped.size} files without a schema header: #{skipped.join(', ')}" unless skipped.empty?
 
 if failures.any?
   warn failures.join("\n")
   abort "JSON Schema validation failed with #{failures.size} error(s)."
 end
 
-warn 'All YAML files are valid against their JSON schemas.'
+# warn 'All YAML files are valid against their JSON schemas.'
