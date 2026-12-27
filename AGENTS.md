@@ -22,7 +22,8 @@
 | `bundle exec bt data:populate_db` | Load YAML raw data into `data/doge.db` | Must run after `data:create_db` |
 | `bundle exec bt data:clean_db` | Delete `data/doge.db` | Safe to run anytime |
 | `bundle exec bt data:create_db` | Create empty SQLite database with full schema | Calls `data/scripts/create_db.rb` |
-| `bundle exec bt data:validate` | Validate all raw YAML files | Runs all YAML validators in order |
+| `bundle exec bt data:validate` | Validate all raw YAML files | Runs all YAML validators in order, including `validate_schemas` |
+| `bundle exec bt data:validate_schemas` | Meta-validate JSON Schemas + validate YAML against them | Exits 1 on any failure; reports files without schema headers as skipped |
 | `bundle exec bt data:validate:people_yaml` | Validate people + aliases YAML | Depends on `validate_aliases_yaml` |
 | `bundle exec bt data:validate:systems_yaml` | Validate systems YAML | Depends on `validate_aliases_yaml` |
 | `bundle exec bt generate:csv` | Generate CSV files in `src/csv/` | Agencies, people, positions, events |
@@ -69,13 +70,11 @@ Bridgetown static site pages
 - `data/raw_data/exec_orders.yaml` — executive orders
 - `data/raw_data/questions.yaml` — Q&A records
 - `data/raw_data/roundups.yaml` — media roundup listings (NYT, ProPublica, etc.)
-- `data/raw_data/doge_teams.yaml` — DOGE team rosters by agency
-- `data/raw_data/themes.yaml` — editorial themes (e.g. `personnel`, `spending`)
 - `data/raw_data/tracks.yaml` — work streams (e.g. `personnel`, `fraud`)
 - `data/raw_data/documents.yaml` — document references (validated only, not loaded)
 - `data/raw_data/change_log.yaml` — weekly changelog, read by `generate_changed.rb`
 
-DB-loaded YAML (processed by `populate_db.rb`): agencies, people, aliases, cases, questions, exec orders, systems, publishers, sources, projects, entities, interagency. The rest (`roundups`, `doge_teams`, `themes`, `tracks`, `documents`, `change_log`) are consumed by static-site builders or docs only — they do **not** enter the database.
+DB-loaded YAML (processed by `populate_db.rb`): agencies, people, aliases, cases, questions, exec orders, systems, publishers, sources, projects, entities, interagency. The rest (`roundups`, `tracks`, `documents`, `change_log`) are consumed by static-site builders or docs only — they do **not** enter the database.
 
 All YAML files are processed through a series of `data/scripts/validate_*.rb` scripts before database population.
 
@@ -334,6 +333,31 @@ plugins/builders/          # Bridgetown SiteBuilder subclasses (generate_api.rb,
 output/                    # Production build output (site, API JSON, assets)
 tmp/                       # Build artifacts and caches
 ```
+## JSON Schema Validation
+
+JSON Schema provides structural/type validation of YAML data alongside the custom Ruby validation logic (EDTF parsing, alias resolution, position merging, uniqueness, etc.).
+
+### Schema Files
+- Located in `data/schemas/` (41 schemas at time of writing)
+- YAML files reference their schema via a `# yaml-language-server: $schema=../../schemas/agency.json` header; the same headers power eglot in the editor
+- All schemas use JSON Schema Draft 2020-12, incl. relative `$ref`s resolved by file basename
+
+### Commands
+- `bundle exec rake data:validate_schemas` — meta-validates every schema (catches illegal keywords like typos) and validates every YAML file carrying a schema header against it. Wired into `rake data:validate`.
+- Implementation: `data/scripts/validate_json_schemas.rb` (uses the `json_schemer` gem; the Ruby 2-era `jsonschema` gem does not work on Ruby 3.4)
+- YAML dates unquoted in files are parsed as `Date` by Psych, so the validator normalizes `Date/DateTime` → ISO strings before checking `type: string` fields
+
+### Schema Coverage Notes
+- The `name.json` enum of known person names powers both editor autocomplete and enum validation. It must be updated when a new person is added to `data/raw_data/people/`, or validation and autocomplete go stale.
+- Files without a schema header (`change_log.yaml`, `documents.yaml`, `tracks.yaml`) are skipped, and reported as skipped by the validator.
+- `validate_schemas` passes on current data as of 2026-12-27 (keith-sonderling `end_date_truth` and marcus-thornton `from_truth` provenance gaps were filled by the maintainer).
+
+### Data/Schema Divergences Found & Resolved (Dec 2026)
+- `roundups.yaml` uses `Matthew Parkhurst-Session` — normalized to canonical `Matthew Parkhurst` (the hyphenated form only appeared there and in a document filename)
+- Alias schemas no longer require `source` for `name` (only `name_truth`); `evidence` carries URLs in practice (13 of 36 named aliases lack a `source` field)
+- `themes.yaml`, `theme.json`, `themes-file.json`, and `doge_teams.yaml`/`doge-teams-file.json` removed (replaced by `projects`)
+- `person.json` `college_graduation_year`: dead `pattern` keyword (ignored on `type: integer`) replaced with `minimum`/`maximum`
+
 ## Terminology
 Finally, a note on some government-specific terms that you might encounter in the tables listing details on DOGE staffing:
 

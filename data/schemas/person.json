@@ -40,7 +40,8 @@
         },
         "college_graduation_year": {
             "type": "integer",
-            "patten": "[19|20]\\d\\d"
+            "minimum": 1900,
+            "maximum": 2100
         },
         "custom_path": {
             "description": "A custom path for where the name should link to",

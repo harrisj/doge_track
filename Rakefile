@@ -123,9 +123,13 @@ namespace :data do
   end
 
   desc 'Validate all raw data YAML files'
-  task validate: %i[validate_sources_yaml validate_aliases_yaml validate_documents_yaml
-                    validate_events_yaml validate_people_yaml
-                    validate_systems_yaml validate_questions_yaml]
+  task validate: %i[validate_sources_yaml validate_aliases_yaml validate_documents_yaml validate_events_yaml
+                    validate_people_yaml validate_systems_yaml validate_questions_yaml validate_schemas]
+
+  desc 'Validate JSON Schema files and the YAML files that reference them'
+  task :validate_schemas do
+    ruby "#{SCRIPTS_DIR}/validate_json_schemas.rb"
+  end
 
   desc 'Create an empty database for loading data'
   task :create_db do
