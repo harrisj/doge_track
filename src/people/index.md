@@ -11,8 +11,8 @@ DOGE is very difficult to track. The Trump Administration has used every tool at
 
 <div class="mt-5" id="chart"></div>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@latest/dist/apexcharts.min.css">
-<script src="https://cdn.jsdelivr.net/npm/apexcharts@latest/dist/apexcharts.min.js"></script>
-<script src="/includes/doge_totals.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/apexcharts@latest/dist/apexcharts.min.js"></script>
+<script defer src="/includes/doge_totals.js"></script>
 Here are the current members of DOGE that I have linked to specific positions, listed with their likely start dates if known or when they were first spotted in an agency. If they have exited the government, that date is also presented here. Otherwise, the table reports when they were last explicitly named in a news report or court filing as being present in a government role.
 
 <div class="tabs tabs-border mt-10">
