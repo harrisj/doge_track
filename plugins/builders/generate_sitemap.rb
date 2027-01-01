@@ -37,14 +37,71 @@ module Builders
     end
 
     def lastmod_for(resource)
-      format_lastmod(resource.data.last_modified_at || git_commit_date(resource))
+      format_lastmod(resource.data.last_modified_at || git_commit_date(resource) || generated_page_lastmod(resource))
     end
 
     def git_commit_date(resource)
       origin = resource.model.origin
       return nil unless origin.respond_to?(:url) && origin.url.scheme == 'repo'
 
-      output = `git log -1 --pretty="format:%cI" -- "#{resource.path}" 2>/dev/null`.strip
+      latest_commit_date([resource.path])
+    end
+
+    # Builder-generated pages (names, months) have no git path of their own, so
+    # derive lastmod from the data files that feed them: conservative (any edit
+    # to a contributing file counts) but never overstates freshness.
+    def generated_page_lastmod(resource)
+      files = source_files_for(resource)
+      return nil if files.empty?
+
+      latest_commit_date(files)
+    end
+
+    def source_files_for(resource)
+      slug = resource.data.person_slug
+      if slug
+        files = [File.join('data', 'raw_data', 'people', "#{slug}.yaml")].select { |f| File.exist?(f) }
+        person_file = files.first
+        name = person_file && File.read(person_file)[/^name:\s*(.+)$/, 1]&.strip&.delete('"')
+        files += data_files_mentioning(name) if name
+        return files
+      end
+
+      match = resource.relative_url.match(%r{\A/timeline/(\d{4})/(\d{2})/})
+      return [] unless match
+
+      month_index["#{match[1]}-#{match[2]}"] || []
+    end
+
+    def data_files_mentioning(needle)
+      event_data_file_contents.select { |_f, text| text.include?(needle) }.keys
+    end
+
+    def month_index
+      @month_index ||= begin
+        index = Hash.new { |hash, key| hash[key] = [] }
+        event_data_file_contents.each do |file, text|
+          text.scan(/date:\s*(\d{4})-(\d{2})/) do |year, month|
+            key = "#{year}-#{month}"
+            index[key] |= [file]
+          end
+        end
+        index
+      end
+    end
+
+    def event_data_file_contents
+      @event_data_file_contents ||= event_data_files.to_h { |f| [f, File.read(f)] }
+    end
+
+    def event_data_files
+      @event_data_files ||= Dir[File.join('data', 'raw_data', 'agencies', '*.yaml')] +
+                            [File.join('data', 'raw_data', 'interagency.yaml')]
+    end
+
+    def latest_commit_date(files)
+      quoted = files.uniq.map { |f| "\"#{f}\"" }.join(' ')
+      output = `git log -1 --pretty="format:%cI" -- #{quoted} 2>/dev/null`.strip
       output unless output.empty?
     rescue StandardError
       nil
