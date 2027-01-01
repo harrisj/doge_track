@@ -39,7 +39,6 @@ gem 'nokolexbor', '~> 0.4'
 
 gem 'bridgetown-seo-tag', '~> 7.0'
 gem 'bridgetown_sequel', '~> 1.1'
-gem 'bridgetown-sitemap', '~> 3.0'
 gem 'edtf', '~> 5.0'
 gem 'json_schemer', '~> 2.5'
 gem 'kramdown'

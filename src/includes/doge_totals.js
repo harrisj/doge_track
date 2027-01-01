@@ -1,5 +1,6 @@
 ---
 layout: false
+sitemap: false
 ---
 var month_totals = {{ site.data.month_totals | jsonify | raw }};
 

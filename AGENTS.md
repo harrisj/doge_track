@@ -191,7 +191,7 @@ The `populate_db.rb` script coordinates loading all YAML data and building relat
 
 14. **Puma configuration** — `config/puma.rb` sets workers/threads based on `BRIDGETOWN_CONCURRENCY` and `BRIDGETOWN_MAX_THREADS`. Preload app is enabled.
 
-15. **Bridgetown plugins** — Enabled: `bridgetown-sitemap`, `bridgetown-seo-tag`, `streamlined`, and `bridgetown_sequel` (DB access). See `config/initializers.rb`.
+15. **Bridgetown plugins** — Enabled: `bridgetown-seo-tag`, `streamlined`, and `bridgetown_sequel` (DB access). See `config/initializers.rb`.
 
 16. **Frontend bundling** — Uses esbuild with custom plugins for glob imports, PostCSS, Sass. Config in `esbuild.config.js` and `esbuild.defaults.js`.
 
@@ -223,11 +223,11 @@ The site uses Bridgetown's plugin system with `SiteBuilder` subclasses in `plugi
 - `generate_search_index.rb` — `output/search-index.json` (site search index)
 - `generate_month_pages.rb` — Static `/timeline/YYYY/MM/` pages for the monthly timeline
 - `generate_name_pages.rb` — Dynamic personal pages at `/people/:slug/` and `/agencies/:slug/`
+- `generate_sitemap.rb` — `sitemap.xml` + `robots.txt` (absolute URLs, builder-generated collections, `sitemap: false` front-matter opt-out)
 - `tailwind_jit.rb` — Triggers Tailwind CSS JIT compilation by writing a JIT-refresh marker file
 - `accessible_code_blocks.rb` — Build-time code block accessibility enhancements
 
 **Enabled Bridgetown Plugins** (via `config/initializers.rb`):
-- `bridgetown-sitemap` — Sitemap.xml generation
 - `bridgetown-seo-tag` — SEO metadata tags in `<head>`
 - `streamlined` — Site structure utilities and shared Liquid components
 - `bridgetown_sequel` — Database access layer that provides `site.db.dataset`, `Bridgetown::Model`, and ActiveRecord-style query methods
@@ -318,7 +318,7 @@ src/
 └── includes/              # HTML includes and partials
 config/
 ├── bridgetown.config.yml      # Main Bridgetown configuration
-├── initializers.rb           # Bridgetown plugin initializer with `bridgetown-seo-tag`, `bridgetown-sitemap`, `streamlined`, and `bridgetown_sequel`
+├── initializers.rb           # Bridgetown plugin initializer with `bridgetown-seo-tag`, `streamlined`, and `bridgetown_sequel`
 ├── puma.rb                # Puma server configuration (workers/threads)
 └── esbuild.*              # esbuild configuration (esbuild.config.js, esbuild.defaults.js)
 

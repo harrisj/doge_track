@@ -1,5 +1,6 @@
 ---
 layout: false
+sitemap: false
 ---
 function sameDay(d1, d2) {
   return d1.getFullYear() === d2.getFullYear() &&
