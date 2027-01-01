@@ -9,21 +9,28 @@ services:
       - key: BRIDGETOWN_ENV
         value: production
     headers:
+      # Hashed, fingerprinted assets (Bridgetown/esbuild emit content hashes)
+      - path: /_bridgetown/static/*
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
       - path: /*
         name: X-Frame-Options
         value: DENY
       - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
         name: X-XSS-Protection
         value: "1; mode=block"
-      - path: /*
-        name: X-Content-Type-Options
-        value: "nosniff"
       - path: /*
         name: Strict-Transport-Security
         value: "max-age=15552000; includeSubDomains"
       - path: /*
         name: Referrer-Policy
-        value: "no-referrer-when-downgrade"
+        value: no-referrer-when-downgrade
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=()"
       - path: /*
         name: Cache-Control
-        value: "public, max-age=86400, s-max-age=86400"
+        value: "public, no-cache"

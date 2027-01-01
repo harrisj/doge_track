@@ -12,6 +12,8 @@ module Builders
   # pages and non-page files (e.g. .js pages).
   class GenerateSitemap < SiteBuilder
     def build
+      build_time = Time.now
+
       hook :site, :post_write do |site|
         resources = site.collections.values.select(&:write?)
                         .flat_map(&:resources)
@@ -21,7 +23,7 @@ module Builders
           resource.relative_url == '/' ? [0, ''] : [1, resource.relative_url]
         end
 
-        urls = resources.map { |resource| url_entry(site, resource) }
+        urls = resources.map { |resource| url_entry(site, resource, build_time) }
         File.write(site.in_destination_dir('sitemap.xml'), xml_document(urls))
         File.write(site.in_destination_dir('robots.txt'), robots_txt(site))
       end
@@ -29,15 +31,8 @@ module Builders
 
     private
 
-    def url_entry(_site, resource)
-      entry = { loc: resource.absolute_url }
-      lastmod = lastmod_for(resource)
-      entry[:lastmod] = lastmod if lastmod
-      entry
-    end
-
-    def lastmod_for(resource)
-      format_lastmod(resource.data.last_modified_at)
+    def url_entry(_site, resource, build_time)
+      { loc: resource.absolute_url, lastmod: format_lastmod(resource.data.last_modified_at || build_time) }
     end
 
     def format_lastmod(value)
