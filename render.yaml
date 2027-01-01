@@ -29,7 +29,7 @@ services:
         value: "camera=(), microphone=(), geolocation=()"
       - path: /*
         name: Cache-Control
-        value: "public, no-cache"
+        value: "public, max-age=300"
       # Hashed, fingerprinted assets (Bridgetown/esbuild emit content hashes) — must come after the catch-all rule so it wins
       - path: /_bridgetown/static/*
         name: Cache-Control
