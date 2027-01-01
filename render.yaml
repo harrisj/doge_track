@@ -9,10 +9,6 @@ services:
       - key: BRIDGETOWN_ENV
         value: production
     headers:
-      # Hashed, fingerprinted assets (Bridgetown/esbuild emit content hashes)
-      - path: /_bridgetown/static/*
-        name: Cache-Control
-        value: "public, max-age=31536000, immutable"
       - path: /*
         name: X-Frame-Options
         value: DENY
@@ -34,3 +30,7 @@ services:
       - path: /*
         name: Cache-Control
         value: "public, no-cache"
+      # Hashed, fingerprinted assets (Bridgetown/esbuild emit content hashes) — must come after the catch-all rule so it wins
+      - path: /_bridgetown/static/*
+        name: Cache-Control
+        value: "public, max-age=31536000, immutable"
